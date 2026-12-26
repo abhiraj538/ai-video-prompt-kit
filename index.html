@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Video Prompt Kit</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f4;--card:#fff;--ink:#17202b;--line:#c5ced8;--go:#1f5fbf}
+@media(prefers-color-scheme:dark){:root{--bg:#121a24;--card:#1b2633;--ink:#e8eef5;--line:#38485a;--go:#7fb0ff}}
+body{margin:0 auto;max-width:720px;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+label{display:block;margin-top:10px}
+input,textarea{box-sizing:border-box;width:100%;padding:8px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button{margin:12px 8px 0 0;padding:8px 14px;font:inherit;border:1px solid var(--go);background:none;color:var(--go);cursor:pointer}
+li{background:var(--card);border-left:6px solid var(--go);padding:10px;margin:10px 0}
+</style></head><body>
+<h1>AI Video Prompt Kit</h1>
+<p>Plan your shots and get a clean prompt for each one. Shots are saved in this browser.</p>
+<form id="f">
+<label>Subject and action<textarea name="subject" required></textarea></label>
+<label>Setting<input name="setting"></label>
+<label>Camera (angle, lens, movement)<input name="camera"></label>
+<label>Lighting and mood<input name="light"></label>
+<label>Visual style<input name="style"></label>
+<button>Add shot</button><button type="button" id="dl">Download prompts</button>
+</form>
+<ol id="list"></ol>
+<script>
+let shots=[];try{shots=JSON.parse(localStorage.getItem('shots'))||[]}catch(e){}
+const text=s=>['subject','setting','camera','light','style'].map(k=>s[k]).filter(Boolean).join('. ');
+function save(){try{localStorage.setItem('shots',JSON.stringify(shots))}catch(e){}draw()}
+function draw(){list.replaceChildren(...shots.map((s,i)=>{const li=document.createElement('li');li.textContent=text(s);
+const br=document.createElement('br');li.append(br);
+for(const [n,fn] of [['Copy',()=>navigator.clipboard.writeText(text(s))],['Delete',()=>{shots.splice(i,1);save()}]]){const b=document.createElement('button');b.textContent=n;b.onclick=fn;li.append(b)}
+return li}))}
+f.onsubmit=e=>{e.preventDefault();shots.push(Object.fromEntries(new FormData(f)));f.reset();save()};
+dl.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([shots.map((s,i)=>`Shot ${i+1}: ${text(s)}`).join('\n\n')]));a.download='prompts.txt';a.click()};
+draw();
+</script></body></html>
